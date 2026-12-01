@@ -1,93 +1,96 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report an Item | Trackify</title>
+{% extends 'base.html' %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-        }
+{% block title %}Report an Item | Trakify{% endblock %}
 
-        .container {
-            max-width: 650px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
-        }
+{% block content %}
 
-        h1 {
-            text-align: center;
-            color: #243b64;
-        }
+<style>
+    form input:not([type="file"]),
+    form select,
+    form textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 7px;
+        box-sizing: border-box;
+    }
 
-        p {
-            text-align: center;
-            color: #666;
-        }
+    form textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
 
-        label {
-            display: block;
-            margin-top: 18px;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
+    form input[type="file"] {
+        width: 100%;
+    }
+</style>
 
-        input, select, textarea {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
+<div class="container py-5">
 
-        button {
-            width: 100%;
-            margin-top: 25px;
-            padding: 13px;
-            background: #243b64;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-        }
+    <div class="row justify-content-center">
 
-        button:hover {
-            background: #172b4d;
-        }
+        <div class="col-lg-7 col-md-9">
 
-        .errorlist {
-            color: red;
-        }
-    </style>
-</head>
+            <div class="card border-0 shadow-sm rounded-4">
 
-<body>
+                <div class="card-body p-4 p-md-5">
 
-<div class="container">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold">Report an Item</h2>
+                        <p class="text-muted">
+                            Help reunite lost belongings with their owners.
+                        </p>
+                    </div>
 
-    <h1>Report an Item</h1>
-    <p>Help reunite lost belongings with their owners.</p>
+                    <form method="POST" enctype="multipart/form-data">
 
-    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
 
-        {% csrf_token %}
+                        
+{% for field in form %}
+    <div class="mb-3">
 
-        {{ form.as_p }}
+        <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+            {{ field.label }}
+        </label>
 
-        <button type="submit">Submit Report</button>
+        {{ field }}
 
-    </form>
+        {% if field.errors %}
+            <div class="text-danger small mt-1">
+                {{ field.errors }}
+            </div>
+        {% endif %}
+
+    </div>
+{% endfor %}
+
+
+                        <button type="submit"
+                                class="btn btn-primary w-100 py-2 mt-3">
+                            Submit Report
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
-</body>
-</html>
+{% endblock %}
