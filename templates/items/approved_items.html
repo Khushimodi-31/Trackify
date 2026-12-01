@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approved Items | Trackify</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b64;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .item-card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .item-card img {
+            max-width: 200px;
+            display: block;
+            margin-top: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #666;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Approved Lost & Found Items</h1>
+
+    {% for item in items %}
+
+        <div class="item-card">
+
+            <h2>{{ item.title }}</h2>
+
+            <p><strong>Type:</strong> {{ item.get_item_type_display }}</p>
+
+            <p><strong>Category:</strong> {{ item.get_category_display }}</p>
+
+            <p><strong>Description:</strong> {{ item.description }}</p>
+
+            <p><strong>Colour:</strong> {{ item.colour }}</p>
+
+            <p><strong>Location:</strong> {{ item.location }}</p>
+
+            <p><strong>Date:</strong> {{ item.date }}</p>
+
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.title }}">
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p class="empty">
+            No approved items available right now.
+        </p>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
