@@ -1,93 +1,80 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report an Item | Trackify</title>
+{% extends 'base.html' %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-        }
+{% block title %}Report an Item | Trackify{% endblock %}
 
-        .container {
-            max-width: 650px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
-        }
+{% block content %}
 
-        h1 {
-            text-align: center;
-            color: #243b64;
-        }
+<div class="container py-5">
 
-        p {
-            text-align: center;
-            color: #666;
-        }
+    <div class="row justify-content-center">
 
-        label {
-            display: block;
-            margin-top: 18px;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
+        <div class="col-md-8 col-lg-6">
 
-        input, select, textarea {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
+            <div class="card shadow-sm">
 
-        button {
-            width: 100%;
-            margin-top: 25px;
-            padding: 13px;
-            background: #243b64;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-        }
+                <div class="card-body p-4">
 
-        button:hover {
-            background: #172b4d;
-        }
+                    <h2 class="text-center mb-2">
+                        Report an Item
+                    </h2>
 
-        .errorlist {
-            color: red;
-        }
-    </style>
-</head>
+                    <p class="text-center text-muted mb-4">
+                        Help reunite lost belongings with their owners.
+                    </p>
 
-<body>
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
 
-<div class="container">
+                    <form method="POST" enctype="multipart/form-data">
 
-    <h1>Report an Item</h1>
-    <p>Help reunite lost belongings with their owners.</p>
+                        {% csrf_token %}
 
-    <form method="POST" enctype="multipart/form-data">
+                        {% for field in form %}
 
-        {% csrf_token %}
+                            <div class="mb-3">
 
-        {{ form.as_p }}
+                                <label class="form-label fw-bold">
+                                    {{ field.label }}
+                                </label>
 
-        <button type="submit">Submit Report</button>
+                                {{ field }}
 
-    </form>
+                                {% if field.help_text %}
+                                    <div class="form-text">
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Submit Report
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
-</body>
-</html>
+{% endblock %}

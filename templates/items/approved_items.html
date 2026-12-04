@@ -1,90 +1,117 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Approved Items | Trackify</title>
+{% extends 'base.html' %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-        }
+{% block title %}{{ page_title|default:"Approved Items" }} | Trackify{% endblock %}
 
-        h1 {
-            text-align: center;
-            color: #243b64;
-        }
+{% block content %}
 
-        .container {
-            max-width: 900px;
-            margin: auto;
-        }
+<div class="container py-4">
 
-        .item-card {
-            background: white;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
+    <h2 class="text-center mb-4">
+        {{ page_title|default:"Approved Lost & Found Items" }}
+    </h2>
 
-        .item-card img {
-            max-width: 200px;
-            display: block;
-            margin-top: 12px;
-        }
+    <div class="row">
 
-        .empty {
-            text-align: center;
-            color: #666;
-            margin-top: 40px;
-        }
-    </style>
-</head>
+        {% for item in items %}
 
-<body>
+            <div class="col-md-6 col-lg-4 mb-4">
 
-<div class="container">
+                <div class="card h-100 shadow-sm">
 
-    <h1>Approved Lost & Found Items</h1>
+                    {% if item.image %}
+                        <img
+                            src="{{ item.image.url }}"
+                            class="card-img-top"
+                            alt="{{ item.title }}"
+                            style="height: 220px; object-fit: cover;"
+                        >
+                    {% endif %}
 
-    {% for item in items %}
+                    <div class="card-body">
 
-        <div class="item-card">
+                        <h5 class="card-title">
+                            {{ item.title }}
+                        </h5>
 
-            <h2>{{ item.title }}</h2>
+                        <p>
+                            <strong>Type:</strong>
+                            {{ item.get_item_type_display }}
+                        </p>
 
-            <p><strong>Type:</strong> {{ item.get_item_type_display }}</p>
+                        <p>
+                            <strong>Category:</strong>
+                            {{ item.get_category_display }}
+                        </p>
 
-            <p><strong>Category:</strong> {{ item.get_category_display }}</p>
+                        <p>
+                            <strong>Description:</strong>
+                            {{ item.description }}
+                        </p>
 
-            <p><strong>Description:</strong> {{ item.description }}</p>
+                        <p>
+                            <strong>Colour:</strong>
+                            {{ item.colour }}
+                        </p>
 
-            <p><strong>Colour:</strong> {{ item.colour }}</p>
+                        <p>
+                            <strong>Location:</strong>
+                            {{ item.location }}
+                        </p>
 
-            <p><strong>Location:</strong> {{ item.location }}</p>
+                        <p>
+                            <strong>Date:</strong>
+                            {{ item.date }}
+                        </p>
 
-            <p><strong>Date:</strong> {{ item.date }}</p>
+                    </div>
 
-            {% if item.image %}
-                <img src="{{ item.image.url }}" alt="{{ item.title }}">
-            {% endif %}
+                    <div class="card-footer bg-white border-0">
 
-        </div>
+                        {% if user.is_authenticated and item.reported_by != user %}
 
-    {% empty %}
+                            <a
+                                href="{% url 'request_item' item.id %}"
+                                class="btn btn-primary w-100"
+                            >
+                                Request This Item
+                            </a>
 
-        <p class="empty">
-            No approved items available right now.
-        </p>
+                        {% elif not user.is_authenticated %}
 
-    {% endfor %}
+                            <a
+                                href="{% url 'login' %}"
+                                class="btn btn-primary w-100"
+                            >
+                                Login to Request
+                            </a>
+
+                        {% else %}
+
+                            <button class="btn btn-secondary w-100" disabled>
+                                Your Reported Item
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    No approved items available right now.
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
 
 </div>
 
-</body>
-</html>
+{% endblock %}

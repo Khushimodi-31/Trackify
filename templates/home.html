@@ -1,0 +1,36 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Home | Trackify{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="text-center py-5">
+        <h1 class="display-4 fw-bold">
+            Welcome to Trackify
+        </h1>
+
+        <p class="lead text-muted mt-3">
+            Smart Lost and Found Platform
+        </p>
+
+        <p class="mt-3">
+            Helping campus communities reconnect with lost belongings.
+        </p>
+
+        <div class="mt-4">
+            <a href="{% url 'lost_items' %}" class="btn btn-primary px-4 me-2">
+                Lost Items
+            </a>
+
+            <a href="{% url 'found_items' %}" class="btn btn-outline-primary px-4">
+                Found Items
+            </a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
