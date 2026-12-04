@@ -1,7 +1,6 @@
-
 {% extends 'base.html' %}
 
-{% block title %}Report an Item | Trakify{% endblock %}
+{% block title %}Report an Item | Trackify{% endblock %}
 
 {% block content %}
 
@@ -36,15 +35,20 @@
 
                 <div class="card-body p-4 p-md-5">
 
+                    <!-- Success Messages -->
                     {% if messages %}
                         {% for message in messages %}
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
                                 {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="alert">
+                                </button>
                             </div>
                         {% endfor %}
                     {% endif %}
-                    
+
+                    <!-- Heading -->
                     <div class="text-center mb-4">
                         <h2 class="fw-bold">Report an Item</h2>
                         <p class="text-muted">
@@ -52,29 +56,37 @@
                         </p>
                     </div>
 
+                    <!-- Report Form -->
                     <form method="POST" enctype="multipart/form-data">
 
                         {% csrf_token %}
 
-                        
-{% for field in form %}
-    <div class="mb-3">
+                        {% for field in form %}
 
-        <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
-            {{ field.label }}
-        </label>
+                            <div class="mb-3">
 
-        {{ field }}
+                                <label for="{{ field.id_for_label }}"
+                                       class="form-label fw-semibold">
+                                    {{ field.label }}
+                                </label>
 
-        {% if field.errors %}
-            <div class="text-danger small mt-1">
-                {{ field.errors }}
-            </div>
-        {% endif %}
+                                {{ field }}
 
-    </div>
-{% endfor %}
+                                {% if field.help_text %}
+                                    <div class="form-text">
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
 
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
 
                         <button type="submit"
                                 class="btn btn-primary w-100 py-2 mt-3">
