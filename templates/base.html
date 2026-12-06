@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -13,6 +14,35 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* Navbar Links */
+        .navbar .nav-link {
+            padding: 8px 14px !important;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            color: #495057;
+        }
+
+        /* Hover Effect */
+        .navbar .nav-link:hover {
+            background-color: #f0f4ff;
+            color: #0d6efd;
+        }
+
+        /* Active Page Highlight */
+        .navbar .nav-link.active {
+            background-color: #e7f0ff;
+            color: #0d6efd !important;
+            font-weight: 600;
+        }
+
+        /* Welcome Text */
+        .navbar .welcome-text {
+            color: #495057;
+            font-weight: 500;
+        }
+    </style>
 
     {% block extra_css %}{% endblock %}
 </head>
@@ -35,20 +65,31 @@
 
             <div class="collapse navbar-collapse" id="navbarContent">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
+                    <!-- Home -->
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                           {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}
+                           href="{% url 'home' %}">
+                            Home
+                        </a>
                     </li>
 
+                    <!-- Lost Items -->
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'lost_items' %}">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'lost_items' %}active{% endif %}"
+                           {% if request.resolver_match.url_name == 'lost_items' %}aria-current="page"{% endif %}
+                           href="{% url 'lost_items' %}">
                             Lost Items
                         </a>
                     </li>
 
+                    <!-- Found Items -->
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'found_items' %}">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'found_items' %}active{% endif %}"
+                           {% if request.resolver_match.url_name == 'found_items' %}aria-current="page"{% endif %}
+                           href="{% url 'found_items' %}">
                             Found Items
                         </a>
                     </li>
@@ -59,30 +100,74 @@
 
                             <!-- Admin Navbar -->
                             <li class="nav-item">
-                                <a class="nav-link" href="/admin/">
-                                    Admin Panel
+                                <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+                                   href="{% url 'admin_dashboard' %}">
+                                    Admin Dashboard
                                 </a>
                             </li>
 
                         {% else %}
 
                             <!-- Student Navbar -->
+
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'report_item' %}">
+                                <a class="nav-link {% if request.resolver_match.url_name == 'report_item' %}active{% endif %}"
+                                   href="{% url 'report_item' %}">
                                     Report Item
                                 </a>
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'dashboard' %}">
+                                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                                   href="{% url 'dashboard' %}">
                                     My Dashboard
                                 </a>
                             </li>
 
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.resolver_match.url_name == 'my_item_requests' %}active{% endif %}"
+                                   href="{% url 'my_item_requests' %}">
+                                    My Item Requests
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.resolver_match.url_name == 'my_submitted_requests' %}active{% endif %}"
+                                   href="{% url 'my_submitted_requests' %}">
+                                    My Submitted Requests
+                                </a>
+                            </li>
+
+                            
+                            <li class="nav-item">
+                                <a class="nav-link position-relative d-inline-flex align-items-center justify-content-center"
+                                    href="{% url 'my_notifications' %}"
+                                    aria-label="Notifications"
+                                    title="Notifications">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                    width="23"
+                                    height="23"
+                                    fill="currentColor"
+                                    viewBox="0 0 16 16">
+                                    <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zm.995-14.901a1 1 0 1 0-1.99 0A5.002 5.002 0 0 0 3 6c0 1.098-.5 6-1 6h12c-.5 0-1-4.902-1-6a5.002 5.002 0 0 0-4.005-4.901z"/>
+                                </svg>
+
+                                {% if unread_notifications_count > 0 %}
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                        style="font-size: 10px;">
+                                        {{ unread_notifications_count }}
+                                    </span>
+                                {% endif %}
+
+                            </a>
+                        </li>
+
+
                         {% endif %}
 
                         <li class="nav-item">
-                            <span class="nav-link">
+                            <span class="nav-link welcome-text">
                                 Welcome, {{ user.username }}!
                             </span>
                         </li>
@@ -99,7 +184,8 @@
                     {% else %}
 
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'login' %}">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}"
+                               href="{% url 'login' %}">
                                 Login
                             </a>
                         </li>
@@ -118,27 +204,25 @@
         </div>
     </nav>
 
-    
-<!-- Main Content -->
-<main>
-    <div class="container mt-3">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
-                     role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close"
-                            data-bs-dismiss="alert"
-                            aria-label="Close"></button>
-                </div>
-            {% endfor %}
-        {% endif %}
-    </div>
+    <!-- Main Content -->
+    <main>
+        <div class="container mt-3">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                         role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
 
-    {% block content %}
-    {% endblock %}
-</main>
-
+        {% block content %}
+        {% endblock %}
+    </main>
 
     <!-- Footer -->
     <footer class="bg-dark text-white py-4 mt-5">

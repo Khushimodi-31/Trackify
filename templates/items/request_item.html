@@ -24,7 +24,7 @@
                 </p>
             </div>
 
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
 
                 <div class="mb-3">
@@ -37,6 +37,29 @@
                     {% for error in form.message.errors %}
                         <small class="text-danger">{{ error }}</small>
                     {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.attachment.id_for_label }}" class="form-label fw-semibold">
+                        Supporting File (Optional)
+                    </label>
+
+                    {{ form.attachment }}
+
+                    <small class="text-muted d-block mt-2">
+                        Upload an image or document as supporting proof.
+                    </small>
+
+                    {% for error in form.attachment.errors %}
+                        <small class="text-danger d-block">{{ error }}</small>
+                    {% endfor %}
+
+                    <button type="button"
+                            id="removeFileBtn"
+                            class="btn btn-outline-danger btn-sm mt-2"
+                            style="display: none;">
+                        Remove File
+                    </button>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-100 py-2">
@@ -53,5 +76,20 @@
         </div>
     </div>
 </div>
+
+<script>
+    const fileInput = document.getElementById("{{ form.attachment.id_for_label }}");
+    const removeFileBtn = document.getElementById("removeFileBtn");
+
+    fileInput.addEventListener("change", function () {
+        removeFileBtn.style.display =
+            this.files.length > 0 ? "inline-block" : "none";
+    });
+
+    removeFileBtn.addEventListener("click", function () {
+        fileInput.value = "";
+        removeFileBtn.style.display = "none";
+    });
+</script>
 
 {% endblock %}

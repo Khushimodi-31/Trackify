@@ -34,4 +34,60 @@ urlpatterns = [
         views.my_submitted_requests,
         name='my_submitted_requests'
     ),
+
+    path(
+        'my-notifications/', 
+         views.my_notifications, 
+         name='my_notifications'
+         
+    ),
+
+    path(
+        'match/<int:match_id>/',
+        views.match_details,
+        name='match_details'
+    ),
+
+    path(
+        'match/<int:match_id>/update/',
+        views.update_match_status,
+        name='update_match_status'
+    ),
+
+    path(
+    'update-approval/<int:item_id>/',
+    views.update_item_approval,
+    name='update_item_approval'
+    ),
+
+    path(
+    'delete-item/<int:item_id>/',
+    views.delete_item,
+    name='delete_item'
+    ),
+
+    path(
+    'admin-delete-item/<int:item_id>/',
+    views.admin_delete_item,
+    name='admin_delete_item'
+    ),
+
+    path(
+    'match/<int:match_id>/contact-consent/',
+    views.update_contact_consent,
+    name='update_contact_consent'
+    ),
+
+    path(
+    'request/<int:request_id>/contact-consent/',
+    views.update_request_contact_consent,
+    name='update_request_contact_consent'
+    ),
+
+    path(
+    'request/<int:request_id>/contact-details/',
+    views.request_contact_details,
+    name='request_contact_details'
+    ),
+
 ]

@@ -3,8 +3,9 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.decorators import login_required
-from items.models import Item
+from items.models import Item, ItemRequest
 from django.contrib.auth.decorators import user_passes_test
+from .forms import CustomUserCreationForm
 
 def add_bootstrap_classes(form):
     for field in form.fields.values():
@@ -15,20 +16,22 @@ def add_bootstrap_classes(form):
 
 
 # User Registration
+
 def register_view(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST)
 
         if form.is_valid():
             user = form.save()
             login(request, user)
             return redirect('home')
     else:
-        form = UserCreationForm()
+        form = CustomUserCreationForm()
 
     add_bootstrap_classes(form)
 
     return render(request, 'accounts/register.html', {'form': form})
+
 
 
 # User Login
@@ -41,7 +44,7 @@ def login_view(request):
             login(request, user)
 
             if user.is_staff:
-                return redirect('/admin/')
+                return redirect('admin_dashboard')
 
             return redirect('home')
     else:
@@ -82,3 +85,54 @@ def dashboard_view(request):
     }
 
     return render(request, 'accounts/dashboard.html', context)
+
+# Admin Dashboard
+@login_required(login_url='login')
+@user_passes_test(lambda user: user.is_staff, login_url='login')
+def admin_dashboard_view(request):
+
+    context = {
+        'total_items': Item.objects.count(),
+
+        'pending_items': Item.objects.filter(
+            approval_status='pending'
+        ).count(),
+
+        'approved_items': Item.objects.filter(
+            approval_status='approved'
+        ).count(),
+
+        'rejected_items': Item.objects.filter(
+            approval_status='rejected'
+        ).count(),
+
+        'pending_requests': ItemRequest.objects.filter(
+            status='pending'
+        ).count(),
+
+        'approved_requests': ItemRequest.objects.filter(
+            status='approved'
+        ).count(),
+
+        'pending_reports': Item.objects.filter(
+            approval_status='pending'
+        ).select_related(
+            'reported_by'
+        ).order_by('-created_at'),
+
+        'pending_request_list': ItemRequest.objects.filter(
+            status='pending'
+        ).select_related(
+            'item', 'requested_by', 'item__reported_by'
+        ).order_by('-created_at'),
+
+        'all_reports': Item.objects.select_related(
+            'reported_by'
+        ).order_by('-created_at'),
+    }
+
+    return render(
+        request,
+        'accounts/admin_dashboard.html',
+        context
+    )

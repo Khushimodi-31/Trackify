@@ -49,6 +49,7 @@ class ItemRequestForm(forms.ModelForm):
 
         fields = [
             'message',
+            'attachment',
         ]
 
         widgets = {
@@ -58,12 +59,18 @@ class ItemRequestForm(forms.ModelForm):
                     'placeholder': 'Why are you requesting this item?'
                 }
             ),
+            'attachment': forms.ClearableFileInput(
+                attrs={
+                    'accept': 'image/*,.pdf,.doc,.docx'
+                }
+            ),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         for field in self.fields.values():
-            field.widget.attrs.update({
-                'class': 'form-control'
-            })
+            if not isinstance(field.widget, forms.ClearableFileInput):
+                field.widget.attrs.update({
+                    'class': 'form-control'
+                })

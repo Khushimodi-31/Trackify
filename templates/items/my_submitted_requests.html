@@ -1,16 +1,16 @@
 
 {% extends 'base.html' %}
 
-{% block title %}My Submitted Requests | Trackify{% endblock %}
+{% block title %}My Submitted Claims | Trackify{% endblock %}
 
 {% block content %}
 
 <div class="container py-5">
 
     <div class="mb-4">
-        <h2 class="fw-bold">My Submitted Requests</h2>
+        <h2 class="fw-bold">My Submitted Claims</h2>
         <p class="text-muted">
-            Track the status of requests you have submitted.
+            Track the status of claims you have submitted for found items.
         </p>
     </div>
 
@@ -32,7 +32,7 @@
                 </div>
 
                 <p class="mb-2">
-                    <strong>Item Type:</strong>
+                    <strong>Claimed Item Type:</strong>
                     {{ item_request.item.get_item_type_display }}
                 </p>
 
@@ -42,9 +42,16 @@
                 </p>
 
                 <p class="text-muted small mb-0">
-                    <strong>Request Date:</strong>
+                    <strong>Claim Date:</strong>
                     {{ item_request.created_at|date:"d M Y, h:i A" }}
                 </p>
+
+                {% if item_request.status == 'approved' %}
+                    <a href="{% url 'request_contact_details' item_request.id %}"
+                       class="btn btn-primary btn-sm mt-3">
+                        View Contact Sharing
+                    </a>
+                {% endif %}
 
             </div>
         </div>
@@ -53,9 +60,9 @@
 
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body text-center p-5">
-                <h5>No submitted requests yet!</h5>
+                <h5>No submitted claims yet!</h5>
                 <p class="text-muted mb-0">
-                    Items you request will appear here.
+                    Items you claim will appear here.
                 </p>
             </div>
         </div>
