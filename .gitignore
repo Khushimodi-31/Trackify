@@ -3,6 +3,7 @@
 venv/
 env/
 .venv/
+.env
 
 # Python cache
 __pycache__/
@@ -25,3 +26,6 @@ staticfiles/
 # OS files
 .DS_Store
 Thumbs.db
+
+
+trackify_backup.json
