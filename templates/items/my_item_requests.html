@@ -1,0 +1,96 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Item Requests | Trackify{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Requests For My Found Items</h2>
+        <p class="text-muted">Review claims submitted by students for your found items.</p>
+    </div>
+
+    {% for item_request in requests %}
+
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <h4 class="fw-bold">{{ item_request.item.title }}</h4>
+
+                    {% if item_request.status == 'pending' %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% elif item_request.status == 'approved' %}
+                        <span class="badge bg-success">Approved</span>
+                    {% elif item_request.status == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% endif %}
+                </div>
+
+                <p class="mb-2">
+                    <strong>Claimant:</strong>
+                    {{ item_request.requested_by.username }}
+                </p>
+
+                <p class="mb-2">
+                    <strong>Message:</strong>
+                    {{ item_request.message }}
+                </p>
+
+                <p class="text-muted small">
+                    <strong>Request Date:</strong>
+                    {{ item_request.created_at|date:"d M Y, h:i A" }}
+                </p>
+
+                {% if item_request.status == 'pending' %}
+
+                    <form method="POST"
+                          action="{% url 'update_request_status' item_request.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit" name="status" value="approved"
+                                class="btn btn-success me-2">
+                            Approve Claim
+                        </button>
+
+                        <button type="submit" name="status" value="rejected"
+                                class="btn btn-danger">
+                            Reject Claim
+                        </button>
+                    </form>
+
+                {% elif item_request.status == 'rejected' %}
+
+                    <form method="POST"
+                          action="{% url 'update_request_status' item_request.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit" name="status" value="approved"
+                                class="btn btn-outline-success">
+                            Change Decision to Approve
+                        </button>
+                    </form>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+    {% empty %}
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body text-center p-5">
+                <h5>No claims received yet!</h5>
+                <p class="text-muted mb-0">
+                    Claims for your reported found items will appear here.
+                </p>
+            </div>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

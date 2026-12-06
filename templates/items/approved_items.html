@@ -1,0 +1,138 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title|default:"Approved Items" }} | Trackify{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">
+            {{ page_title|default:"Lost & Found Items" }}
+        </h1>
+        <p class="text-muted">
+            Browse items reported by your campus community.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        {% for item in items %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                {% if item.image %}
+                    <img src="{{ item.image.url }}"
+                         class="card-img-top"
+                         alt="{{ item.title }}"
+                         style="height:220px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <span class="badge bg-primary mb-2">
+                        {{ item.get_item_type_display }}
+                    </span>
+
+                    <h5 class="card-title fw-bold">
+                        {{ item.title }}
+                    </h5>
+
+                    <p class="text-muted small">
+                        {{ item.description }}
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Category:</strong>
+                        {{ item.get_category_display }}
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Location:</strong>
+                        {{ item.location }}
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Colour:</strong>
+                        {{ item.colour }}
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Date:</strong>
+                        {{ item.date }}
+                    </p>
+
+                </div>
+
+                <!-- Role-Based Item Actions -->
+                <div class="card-footer bg-white border-0 p-3">
+
+                    {% if user.is_authenticated %}
+
+                        {% if user.is_staff %}
+
+                            <button class="btn btn-secondary w-100" disabled>
+                                Admin View
+                            </button>
+
+                        {% elif item.reported_by == user %}
+
+                            <button class="btn btn-secondary w-100" disabled>
+                                Your Reported Item
+                            </button>
+
+                        {% elif item.item_type == 'lost' %}
+
+                            <button class="btn btn-secondary w-100" disabled>
+                                Lost Item
+                            </button>
+
+                        {% elif item.id in requested_item_ids %}
+
+                            <button class="btn btn-success w-100" disabled>
+                                Request Sent
+                            </button>
+
+                        {% else %}
+
+                            <a href="{% url 'request_item' item.id %}"
+                               class="btn btn-primary w-100">
+                                Request This Found Item
+                            </a>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <a href="{% url 'login' %}"
+                           class="btn btn-primary w-100">
+                            Login to Request
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center py-5">
+            <h5>No approved items available right now.</h5>
+            <p class="text-muted">
+                Check back later for new listings.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

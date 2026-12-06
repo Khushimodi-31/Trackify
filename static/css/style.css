@@ -1,0 +1,283 @@
+/* ==============================
+   TRAKIFY - GLOBAL STYLES
+================================ */
+
+:root {
+    --primary: #2447A8;
+    --primary-dark: #183477;
+    --secondary: #EAF0FF;
+    --background: #F8FAFF;
+    --text-dark: #1E293B;
+    --text-muted: #64748B;
+    --white: #FFFFFF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Navbar */
+
+.navbar {
+    padding: 16px 0;
+}
+
+.navbar-brand {
+    color: var(--primary) !important;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+}
+
+.nav-link {
+    color: var(--text-dark) !important;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--primary) !important;
+}
+
+/* Buttons */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+/* Cards */
+
+.card {
+    border-radius: 14px;
+}
+
+.card-body {
+    overflow-wrap: break-word;
+}
+
+/* Forms */
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+/* Footer */
+
+footer {
+    margin-top: auto;
+}
+
+/* ==============================
+   HOMEPAGE STYLES
+================================ */
+
+.hero-section {
+    background: linear-gradient(135deg, #EAF0FF, #F8FAFF);
+    padding: 35px 0;
+}
+
+.hero-tag,
+.section-tag {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.hero-title {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 750;
+    line-height: 1.15;
+    color: var(--text-dark);
+}
+
+.hero-title span {
+    color: var(--primary);
+}
+
+.hero-description {
+    color: var(--text-muted);
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 550px;
+}
+
+.hero-visual {
+    background: white;
+    padding: 55px 25px;
+    border-radius: 24px;
+    box-shadow: 0 15px 40px rgba(36, 71, 168, 0.10);
+}
+
+.hero-icon {
+    font-size: 75px;
+    margin-bottom: 20px;
+}
+
+.hero-visual h4 {
+    font-weight: 700;
+}
+
+.hero-visual p {
+    color: var(--text-muted);
+}
+
+.section-title {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.feature-card {
+    background: white;
+    padding: 30px 25px;
+    height: 100%;
+    border-radius: 16px;
+    border: 1px solid #E8EDFA;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(36, 71, 168, 0.08);
+}
+
+.feature-icon {
+    font-size: 38px;
+    margin-bottom: 18px;
+}
+
+.feature-card h5 {
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+.cta-section {
+    background: var(--primary);
+    color: white;
+    padding: 50px 20px;
+    border-radius: 20px;
+}
+
+.cta-section h2 {
+    font-weight: 700;
+}
+
+.cta-section p {
+    color: #EAF0FF;
+}
+
+/* ==============================
+   AUTHENTICATION PAGES
+================================ */
+
+.auth-section {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px 15px;
+    background: var(--background);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: white;
+    padding: 40px;
+    border-radius: 18px;
+    border: 1px solid #E8EDFA;
+    box-shadow: 0 12px 35px rgba(36, 71, 168, 0.08);
+}
+
+.auth-title {
+    color: var(--text-dark);
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.auth-card .form-label {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.auth-card .form-control {
+    padding: 12px 14px;
+    border: 1px solid #D9E1F2;
+    border-radius: 8px;
+}
+
+.auth-card .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(36, 71, 168, 0.12);
+}
+
+.auth-card a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-card a:hover {
+    text-decoration: underline;
+}
+
+/* ==============================
+   RESPONSIVE STYLES
+================================ */
+
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 23px;
+    }
+
+    .navbar-nav {
+        padding-top: 15px;
+    }
+
+    .auth-card {
+        padding: 28px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 25px 20px;
+    }
+}

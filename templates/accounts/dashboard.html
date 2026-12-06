@@ -1,0 +1,166 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard | Trackify{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Dashboard Heading -->
+    <div class="mb-5">
+        <h2 class="fw-bold">My Dashboard</h2>
+        <p class="text-muted">
+            Welcome, {{ user.username }}! Manage your lost and found reports here.
+        </p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Total Reports</p>
+                    <h2 class="fw-bold">{{ total_reports }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Pending</p>
+                    <h2 class="fw-bold text-warning">{{ pending_reports }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Approved</p>
+                    <h2 class="fw-bold text-success">{{ approved_reports }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Rejected</p>
+                    <h2 class="fw-bold text-danger">{{ rejected_reports }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- My Reports -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-4">My Reports</h4>
+
+            {% for item in my_reports %}
+
+                <div class="border rounded-3 p-3 mb-3">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                        <div>
+                            <h5 class="fw-semibold">{{ item.title }}</h5>
+
+                            <p class="text-muted mb-1">
+                                {{ item.get_item_type_display }} |
+                                {{ item.get_category_display }}
+                            </p>
+
+                            <small class="text-muted">
+                                Reported on: {{ item.created_at|date:"d M Y" }}
+                            </small>
+                        </div>
+
+                        <!-- Report and Item Status -->
+                        <div class="d-flex flex-column align-items-start gap-2">
+
+                            {% if item.approval_status == 'pending' %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Pending Approval
+                                </span>
+
+                            {% elif item.approval_status == 'approved' %}
+
+                                <span class="badge bg-success">
+                                    Approved
+                                </span>
+
+                                {% if item.status == 'recovered' %}
+
+                                    <span class="badge bg-primary">
+                                        Recovered
+                                    </span>
+
+                                {% elif item.status == 'closed' %}
+
+                                    <span class="badge bg-secondary">
+                                        Closed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-info text-dark">
+                                        Open
+                                    </span>
+
+                                {% endif %}
+
+                            {% elif item.approval_status == 'rejected' %}
+
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
+
+                            {% endif %}
+
+                            <!-- Delete Report Button -->
+                            <form method="POST"
+                                  action="{% url 'delete_item' item.id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this report? This action cannot be undone.');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+                                    Delete Report
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            {% empty %}
+
+                <div class="text-center py-4">
+                    <h5>No reports yet!</h5>
+                    <p class="text-muted">
+                        You haven't reported any lost or found items.
+                    </p>
+
+                    <a href="{% url 'report_item' %}" class="btn btn-primary">
+                        Report an Item
+                    </a>
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
