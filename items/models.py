@@ -152,6 +152,8 @@ class PotentialMatch(models.Model):
     )
 
     similarity_score = models.FloatField()
+    text_similarity_score = models.FloatField(default=0.0)
+    image_similarity_score = models.FloatField(null=True, blank=True)
 
     # Confirmation from both item reporters
     lost_confirmed = models.BooleanField(default=False)

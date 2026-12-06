@@ -49,6 +49,12 @@ urlpatterns = [
     ),
 
     path(
+    'match/<int:match_id>/mark-recovered/',
+    views.mark_match_recovered,
+    name='mark_match_recovered'
+    ),
+
+    path(
         'match/<int:match_id>/update/',
         views.update_match_status,
         name='update_match_status'

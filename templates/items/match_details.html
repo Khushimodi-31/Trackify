@@ -10,29 +10,61 @@
     <div class="mb-4">
         <h2 class="fw-bold">AI Match Details</h2>
         <p class="text-muted">
-            Trackify has identified a possible match between these items.
+            Trackify has identified a possible match using text and visual analysis.
         </p>
     </div>
 
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-4">
 
-            <!-- Similarity Score -->
+            <!-- AI Match Analysis -->
             <div class="text-center mb-4">
-                <h5 class="fw-bold">Similarity Score</h5>
 
-                <h2 class="text-primary fw-bold">
-                    {% widthratio match.similarity_score 1 100 as similarity_percentage %}
-                    {{ similarity_percentage }}%
-                </h2>
+                <h5 class="fw-bold">AI Match Analysis</h5>
 
-                <span class="badge
+                <h1 class="text-primary fw-bold">
+                    {% widthratio match.similarity_score 1 100 %}%
+                </h1>
+
+                <p class="text-muted mb-3">Final Similarity Score</p>
+
+                <div class="row g-3 justify-content-center">
+
+                    <div class="col-md-4">
+                        <div class="bg-light rounded p-3">
+                            <h6 class="text-muted">Text Similarity</h6>
+                            <h4 class="fw-bold">
+                                {% widthratio match.text_similarity_score 1 100 %}%
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="bg-light rounded p-3">
+                            <h6 class="text-muted">Image Similarity</h6>
+
+                            {% if match.image_similarity_score is not None %}
+                                <h4 class="fw-bold">
+                                    {% widthratio match.image_similarity_score 1 100 %}%
+                                </h4>
+                            {% else %}
+                                <h5 class="text-muted">Not Available</h5>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+
+                <span class="badge mt-3
                     {% if match.status == 'confirmed' %}bg-success
                     {% elif match.status == 'rejected' %}bg-danger
                     {% else %}bg-warning text-dark{% endif %}">
                     {{ match.get_status_display }}
                 </span>
+
             </div>
+
+            <hr class="my-4">
 
             <!-- Matched Items -->
             <div class="row g-4">
@@ -43,15 +75,35 @@
 
                         <span class="badge bg-danger mb-2">Lost Item</span>
 
-                        <h5 class="fw-bold">
-                            {{ match.lost_item.title }}
-                        </h5>
+                        {% if match.lost_item.image %}
+                            <img
+                                src="{{ match.lost_item.image.url }}"
+                                alt="Lost Item Image"
+                                class="img-fluid rounded mb-3"
+                                style="width: 100%; height: 220px; object-fit: contain; background: #f8f9fa;"
+                            >
+                        {% else %}
+                            <div class="bg-light rounded text-muted text-center py-5 mb-3">
+                                No image uploaded
+                            </div>
+                        {% endif %}
+
+                        <h5 class="fw-bold">{{ match.lost_item.title }}</h5>
 
                         <p><strong>Item ID:</strong> #{{ match.lost_item.id }}</p>
                         <p><strong>Category:</strong> {{ match.lost_item.get_category_display }}</p>
                         <p><strong>Colour:</strong> {{ match.lost_item.colour|default:"Not specified" }}</p>
                         <p><strong>Location:</strong> {{ match.lost_item.location }}</p>
                         <p><strong>Reported by:</strong> {{ match.lost_item.reported_by.username }}</p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            {% if match.lost_item.status == 'recovered' %}
+                                <span class="text-success fw-bold">Recovered</span>
+                            {% else %}
+                                <span class="text-warning fw-bold">Open</span>
+                            {% endif %}
+                        </p>
 
                     </div>
                 </div>
@@ -62,15 +114,35 @@
 
                         <span class="badge bg-success mb-2">Found Item</span>
 
-                        <h5 class="fw-bold">
-                            {{ match.found_item.title }}
-                        </h5>
+                        {% if match.found_item.image %}
+                            <img
+                                src="{{ match.found_item.image.url }}"
+                                alt="Found Item Image"
+                                class="img-fluid rounded mb-3"
+                                style="width: 100%; height: 220px; object-fit: contain; background: #f8f9fa;"
+                            >
+                        {% else %}
+                            <div class="bg-light rounded text-muted text-center py-5 mb-3">
+                                No image uploaded
+                            </div>
+                        {% endif %}
+
+                        <h5 class="fw-bold">{{ match.found_item.title }}</h5>
 
                         <p><strong>Item ID:</strong> #{{ match.found_item.id }}</p>
                         <p><strong>Category:</strong> {{ match.found_item.get_category_display }}</p>
                         <p><strong>Colour:</strong> {{ match.found_item.colour|default:"Not specified" }}</p>
                         <p><strong>Location:</strong> {{ match.found_item.location }}</p>
                         <p><strong>Reported by:</strong> {{ match.found_item.reported_by.username }}</p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            {% if match.found_item.status == 'recovered' %}
+                                <span class="text-success fw-bold">Recovered</span>
+                            {% else %}
+                                <span class="text-warning fw-bold">Open</span>
+                            {% endif %}
+                        </p>
 
                     </div>
                 </div>
@@ -84,7 +156,6 @@
 
             <p>
                 Lost Item Reporter:
-
                 {% if match.lost_confirmed %}
                     <span class="text-success fw-bold">Confirmed</span>
                 {% else %}
@@ -94,7 +165,6 @@
 
             <p>
                 Found Item Reporter:
-
                 {% if match.found_confirmed %}
                     <span class="text-success fw-bold">Confirmed</span>
                 {% else %}
@@ -104,101 +174,143 @@
 
             <hr class="my-4">
 
+            <!-- Contact Details Sharing -->
+            {% if match.status == 'confirmed' %}
 
-{% if match.status == 'confirmed' %}
+                <h5 class="fw-bold mb-3">Contact Details Sharing</h5>
 
-    <hr class="my-4">
+                <p class="text-muted">
+                    Both users must agree before their contact details are shared.
+                </p>
 
-    <h5 class="fw-bold mb-3">Contact Details Sharing</h5>
+                <p>
+                    Lost Item Reporter:
+                    {% if match.lost_contact_consent %}
+                        <span class="text-success fw-bold">Agreed</span>
+                    {% else %}
+                        <span class="text-warning fw-bold">Pending</span>
+                    {% endif %}
+                </p>
 
-    <p class="text-muted">
-        Both users must agree before their contact details are shared.
-    </p>
+                <p>
+                    Found Item Reporter:
+                    {% if match.found_contact_consent %}
+                        <span class="text-success fw-bold">Agreed</span>
+                    {% else %}
+                        <span class="text-warning fw-bold">Pending</span>
+                    {% endif %}
+                </p>
 
-    <!-- Lost Item Reporter Consent -->
-    <p>
-        Lost Item Reporter:
-        {% if match.lost_contact_consent %}
-            <span class="text-success fw-bold">Agreed</span>
-        {% else %}
-            <span class="text-warning fw-bold">Pending</span>
-        {% endif %}
-    </p>
+                {% if user == match.lost_item.reported_by and not match.lost_contact_consent %}
 
-    <!-- Found Item Reporter Consent -->
-    <p>
-        Found Item Reporter:
-        {% if match.found_contact_consent %}
-            <span class="text-success fw-bold">Agreed</span>
-        {% else %}
-            <span class="text-warning fw-bold">Pending</span>
-        {% endif %}
-    </p>
+                    <form method="POST" action="{% url 'update_contact_consent' match.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">
+                            Agree to Share My Contact Details
+                        </button>
+                    </form>
 
-    {% if user == match.lost_item.reported_by and not match.lost_contact_consent %}
+                {% elif user == match.found_item.reported_by and not match.found_contact_consent %}
 
-        <form method="POST"
-              action="{% url 'update_contact_consent' match.id %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary">
-                Agree to Share My Contact Details
-            </button>
-        </form>
+                    <form method="POST" action="{% url 'update_contact_consent' match.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">
+                            Agree to Share My Contact Details
+                        </button>
+                    </form>
 
-    {% elif user == match.found_item.reported_by and not match.found_contact_consent %}
-
-        <form method="POST"
-              action="{% url 'update_contact_consent' match.id %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary">
-                Agree to Share My Contact Details
-            </button>
-        </form>
-
-    {% endif %}
-
-    {% if contacts_shared %}
-
-        <div class="alert alert-success mt-4">
-            <h6 class="fw-bold">Contact Details Shared</h6>
-
-            <hr>
-
-            <p><strong>Lost Item Reporter</strong></p>
-            <p>Email: {{ match.lost_item.reported_by.email|default:"Not available" }}</p>
-            <p>
-                Phone:
-                {% if lost_profile and lost_profile.phone_number %}
-                    {{ lost_profile.phone_number }}
-                {% else %}
-                    Not available
                 {% endif %}
-            </p>
 
-            <hr>
+                {% if contacts_shared %}
 
-            <p><strong>Found Item Reporter</strong></p>
-            <p>Email: {{ match.found_item.reported_by.email|default:"Not available" }}</p>
-            <p>
-                Phone:
-                {% if found_profile and found_profile.phone_number %}
-                    {{ found_profile.phone_number }}
+                    <div class="alert alert-success mt-4">
+                        <h6 class="fw-bold">Contact Details Shared</h6>
+
+                        <hr>
+
+                        <p><strong>Lost Item Reporter</strong></p>
+                        <p>Email: {{ match.lost_item.reported_by.email|default:"Not available" }}</p>
+                        <p>
+                            Phone:
+                            {% if lost_profile and lost_profile.phone_number %}
+                                {{ lost_profile.phone_number }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </p>
+
+                        <hr>
+
+                        <p><strong>Found Item Reporter</strong></p>
+                        <p>Email: {{ match.found_item.reported_by.email|default:"Not available" }}</p>
+                        <p>
+                            Phone:
+                            {% if found_profile and found_profile.phone_number %}
+                                {{ found_profile.phone_number }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </p>
+                    </div>
+
                 {% else %}
-                    Not available
+
+                    <div class="alert alert-info mt-3">
+                        Contact details will be visible after both users agree.
+                    </div>
+
                 {% endif %}
-            </p>
-        </div>
 
-    {% else %}
+                <!-- Mark as Recovered -->
+                {% if contacts_shared %}
 
-        <div class="alert alert-info mt-3">
-            Contact details will be visible after both users agree.
-        </div>
+                    {% if match.lost_item.status != 'recovered' or match.found_item.status != 'recovered' %}
 
-    {% endif %}
+                        {% if user == match.lost_item.reported_by %}
 
-{% endif %}
+                            <div class="card border-success mt-4">
+                                <div class="card-body">
 
+                                    <h5 class="fw-bold text-success">
+                                        Has Your Item Been Returned?
+                                    </h5>
+
+                                    <p class="text-muted">
+                                        Once you receive your lost item, mark it as recovered.
+                                        Both Lost and Found reports will then be updated.
+                                    </p>
+
+                                    <form method="POST" action="{% url 'mark_match_recovered' match.id %}">
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-success"
+                                            onclick="return confirm('Are you sure you have received your lost item?');"
+                                        >
+                                            <i class="bi bi-check-circle"></i>
+                                            Mark as Recovered
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="alert alert-success mt-4">
+                            <h5 class="fw-bold">Item Successfully Recovered!</h5>
+                            Both Lost and Found item reports have been marked as recovered.
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+            {% endif %}
 
             <!-- User Confirmation Actions -->
             {% if match.status == 'pending' %}
@@ -255,10 +367,12 @@
 
             {% elif match.status == 'confirmed' %}
 
-                <div class="alert alert-success">
-                    <strong>Match Confirmed!</strong>
-                    Both users have confirmed this match.
-                </div>
+                {% if match.lost_item.status != 'recovered' and match.found_item.status != 'recovered' %}
+                    <div class="alert alert-success mt-4">
+                        <strong>Match Confirmed!</strong>
+                        Both users have confirmed this match.
+                    </div>
+                {% endif %}
 
             {% elif match.status == 'rejected' %}
 

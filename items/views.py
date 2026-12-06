@@ -762,3 +762,80 @@ def delete_item(request, item_id):
 
     return redirect('dashboard')
 
+
+
+@login_required(login_url='login')
+@require_POST
+def mark_match_recovered(request, match_id):
+
+    match = get_object_or_404(
+        PotentialMatch.objects.select_related(
+            'lost_item',
+            'found_item'
+        ),
+        id=match_id
+    )
+
+    # Only the Lost Item reporter can mark it as recovered
+    if request.user != match.lost_item.reported_by:
+        messages.error(
+            request,
+            "Only the Lost Item reporter can mark this item as recovered."
+        )
+        return redirect('match_details', match_id=match.id)
+
+    # Match must be confirmed
+    if match.status != 'confirmed':
+        messages.error(
+            request,
+            "The match must be confirmed before marking it as recovered."
+        )
+        return redirect('match_details', match_id=match.id)
+
+    # Both users must agree to contact sharing
+    if not (
+        match.lost_contact_consent
+        and match.found_contact_consent
+    ):
+        messages.error(
+            request,
+            "Both users must agree to contact sharing first."
+        )
+        return redirect('match_details', match_id=match.id)
+
+    if (
+        match.lost_item.status == 'recovered'
+        and match.found_item.status == 'recovered'
+    ):
+        messages.info(
+            request,
+            "These items have already been marked as recovered."
+        )
+        return redirect('match_details', match_id=match.id)
+
+    match.lost_item.status = 'recovered'
+    match.lost_item.save()
+
+    match.found_item.status = 'recovered'
+    match.found_item.save()
+
+    found_user = match.found_item.reported_by
+
+    if not found_user.is_staff and not found_user.is_superuser:
+        Notification.objects.create(
+            user=found_user,
+            match=match,
+            message=(
+                f"Item Recovered! The Lost Item reporter has marked "
+                f"'{match.lost_item.title}' as recovered. "
+                f"The matching Found Item '{match.found_item.title}' "
+                f"is now marked as recovered too."
+            )
+        )
+
+    messages.success(
+        request,
+        "Successfully marked both items as recovered!"
+    )
+
+    return redirect('match_details', match_id=match.id)
