@@ -123,6 +123,17 @@
                                     My Dashboard
                                 </a>
                             </li>
+                            <li class="nav-item">
+    <a class="nav-link" href="{% url 'my_item_requests' %}">
+        My Item Requests
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'my_submitted_requests' %}">
+        My Submitted Requests
+    </a>
+</li>
 
                             <li class="nav-item">
                                 <a class="nav-link {% if request.resolver_match.url_name == 'my_item_requests' %}active{% endif %}"
